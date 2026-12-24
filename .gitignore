@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+
+# Packaging & build artifacts
+build/
+dist/
+report.txt
+
+# Local IDE / OS noise
+.vscode/
+Thumbs.db
+.DS_Store

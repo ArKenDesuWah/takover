@@ -1,0 +1,30 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "ep*"]
+  pull_request:
+    branches: [main, "ep*"]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Sync dependencies
+        run: uv sync --frozen
+
+      - name: Byte-compile check
+        run: uv run python -m compileall -q src tests
+
+      - name: Run tests
+        run: uv run pytest -v

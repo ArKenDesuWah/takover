@@ -1,0 +1,31 @@
+[project]
+name = "takover"
+version = "1.0.0"
+description = "Episode Zero: A mysterious gift box sitting quietly above your Windows taskbar."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE", "NOTICE.md", "THIRD_PARTY_LICENSES.md"]
+authors = [
+    { name = "ArKenDesuWah", email = "arkendesuwah@gmail.com" },
+]
+requires-python = ">=3.13"
+dependencies = [
+    "pyside6>=6.12",
+]
+
+[project.scripts]
+takover = "takover:main"
+
+[build-system]
+requires = ["uv_build>=0.8.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.10.0",
+    "pytest>=8.3.0",
+    "pytest-qt>=4.4.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
