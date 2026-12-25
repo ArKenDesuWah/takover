@@ -2,6 +2,8 @@
 
 > *Episode Zero: A mysterious gift box sits quietly above your taskbar. Click it... and play with the cookies.*
 
+https://github.com/user-attachments/assets/cba646af-1d52-4ffe-910d-0eb0541500e9
+
 **Takover** is a lightweight, open-source Windows desktop toy built with Python 3.13 and PySide6.
 
 A purple-and-gold gift box sits quietly above your taskbar and inside your system tray—completely silent, portable, and writing nothing to your Windows Registry.
