@@ -13,9 +13,9 @@ A purple-and-gold gift box sits quietly above your taskbar and inside your syste
 
 ## Download & Quick Start (Windows 10/11)
 
-1. Download `Takover-ep0-v1.0.0-windows-x64.zip` from [GitHub Releases](https://github.com/ArKenDesuWah/takover/releases/latest).
-2. Extract `Takover.exe` anywhere you like (single standalone executable — no extra runtime folders required).
-3. Double-click the purple-and-gold gift (`Takover.exe`). A floating gift box appears above your Windows taskbar, and a small gift icon stays ready in your system tray:
+1. Download `Takover-ep0-v1.0.0.exe` directly (or `Takover-ep0-v1.0.0-windows-x64.zip`, which also includes the license notices) from [GitHub Releases](https://github.com/ArKenDesuWah/takover/releases/latest).
+2. Place `Takover-ep0-v1.0.0.exe` anywhere you like — if you downloaded the zip, extract it first (single standalone executable, no extra runtime folders required).
+3. Double-click the purple-and-gold gift (`Takover-ep0-v1.0.0.exe`). A floating gift box appears above your Windows taskbar, and a small gift icon stays ready in your system tray:
    - **Click the gift box** to trigger a gacha **`POP!`** that launches a real physics cookie onto your taskbar ledge — click as many times as you want, with no limit! **Hold the gift box with the left button and right-click (or hold right-click)** to rain cookies mid-air, **juggle cookies like ping-pong** off its bouncy lid (live score pill + saved `BEST` high score that resets the current streak when any juggled cookie hits the ground — add more cookies to raise the challenge!), or toss the box itself to watch it thud back onto the taskbar.
    - **Drag, flick, and throw** cookies across your screen: they bounce off screen edges and the solid gift box, stack on top of its lid (and hop off when you pop it!), roll along the taskbar, bump into sleeping cookies to wake them up, and go to sleep when still for 0% idle CPU.
    - **Move cookies between desk & system tray**: drag any desktop cookie into the bottom-right taskbar corner (it glows warm gold and shrinks) or right-click **`Put in tray`** to tuck it away with bite marks intact; **middle-click** the gift box or tray gift icon (or toggle **`Drop into tray`**) to pop cookies straight into the tray; **middle-click** any tray cookie (or right-click **`Take out`**) to pop it right back onto the taskbar!
