@@ -7,13 +7,21 @@
 [![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-5c4683?style=for-the-badge)](https://github.com/ArKenDesuWah/deskwah/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-dcd0f8?style=for-the-badge&labelColor=2c1f3a)](LICENSE)
 
-https://github.com/user-attachments/assets/cba646af-1d52-4ffe-910d-0eb0541500e9
+<p align="center">
+  <a href="https://github.com/ArKenDesuWah/deskwah/releases/latest">
+    <img width="640" height="360" alt="DeskWah Episode Zero — Mysterious Purple-and-Gold Gift Box" src="https://github.com/user-attachments/assets/28812547-e27b-490d-b48a-02616192e41b" />
+  </a>
+</p>
 
 **DeskWah** is a lightweight, open-source Windows desktop toy built with Python 3.13 and PySide6.
 
 A purple-and-gold gift box sits quietly above your taskbar and inside your system tray—completely silent, portable, and writing nothing to your Windows Registry.
 
 ---
+
+## Preview
+
+https://github.com/user-attachments/assets/cba646af-1d52-4ffe-910d-0eb0541500e9
 
 ## Download & Quick Start (Windows 10/11)
 
