@@ -645,6 +645,7 @@ class TakoverHost(QObject):
 
     def _on_box_geometry_changed(self) -> None:
         self._sync_box_collider()
+        self._sync_cookie_poses()
         self._ensure_physics_running()
 
     def _on_physics_tick(self) -> None:

@@ -2,6 +2,11 @@
 
 > *Episode Zero: A mysterious gift box sits quietly above your taskbar. Click it... and play with the cookies.*
 
+[![Download for Windows](https://img.shields.io/github/v/release/ArKenDesuWah/takover?label=Download%20for%20Windows&style=for-the-badge&color=f3b85e&labelColor=3c2a54)](https://github.com/ArKenDesuWah/takover/releases/latest)
+[![CI](https://img.shields.io/github/actions/workflow/status/ArKenDesuWah/takover/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/ArKenDesuWah/takover/actions/workflows/ci.yml)
+[![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-5c4683?style=for-the-badge)](https://github.com/ArKenDesuWah/takover/releases/latest)
+[![License: MIT](https://img.shields.io/badge/License-MIT-dcd0f8?style=for-the-badge&labelColor=2c1f3a)](LICENSE)
+
 https://github.com/user-attachments/assets/cba646af-1d52-4ffe-910d-0eb0541500e9
 
 **Takover** is a lightweight, open-source Windows desktop toy built with Python 3.13 and PySide6.

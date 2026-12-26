@@ -298,6 +298,162 @@ class CookiePhysicsWorld:
                     still_asleep.append(cand)
             remaining = still_asleep
 
+    def _apply_paddle_top_bounce(
+        self,
+        body: CookieBody,
+        box: BoxCollider,
+        bvx: float,
+        bvy: float,
+    ) -> None:
+        """Apply bouncy Breakout-style ping-pong paddle rebound & score binding."""
+        box_mid_x = (box.left + box.right) * 0.5
+        box_half_w = max(1.0, (box.right - box.left) * 0.5)
+        rvy = body.vy - bvy
+        bounce_vy = bvy - max(0.0, rvy) * PADDLE_RESTITUTION
+        min_juggle_vy = -PADDLE_MIN_BOUNCE_VY + min(0.0, bvy * 0.55)
+        body.vy = min(bounce_vy, min_juggle_vy)
+        offset = _clamp((body.x - box_mid_x) / box_half_w, -1.0, 1.0)
+        breakout_vx = offset * PADDLE_STEER_SPEED
+        if abs(offset) < 0.08 and abs(body.vx) < 60.0 and abs(bvx) < 40.0:
+            nudge_dir = (
+                -1.0
+                if (offset < 0.0 or (offset == 0.0 and self._rng.random() < 0.5))
+                else 1.0
+            )
+            breakout_vx = nudge_dir * PADDLE_CENTER_NUDGE_SPEED
+        body.vx = body.vx * 0.65 + bvx * 0.45 + breakout_vx
+        speed = math.hypot(body.vx, body.vy)
+        if speed > MAX_THROW_SPEED and speed > 1e-6:
+            scale = MAX_THROW_SPEED / speed
+            body.vx *= scale
+            body.vy *= scale
+        body.omega = _clamp(
+            body.omega * 0.5 + (body.vx - bvx) * 0.55 + offset * 240.0,
+            -MAX_OMEGA,
+            MAX_OMEGA,
+        )
+        if body.paddle_hit_cooldown <= 0.0:
+            body.juggled = True
+            body.paddle_hit_cooldown = PADDLE_HIT_COOLDOWN_SEC
+            strength = _clamp((max(0.0, rvy) + abs(bvy)) / 900.0, 0.35, 1.0)
+            self._paddle_hits.append((body.x, strength))
+
+    def _resolve_box_sweep(self, prev: BoxCollider, collider: BoxCollider) -> None:
+        """Swept Minkowski-AABB collision check so fast gift-box moves never tunnel through cookies."""
+        dx = collider.left - prev.left
+        dy = collider.top - prev.top
+        move_dist = math.hypot(dx, dy)
+        if move_dist <= 1.0:
+            return
+
+        max_v = PADDLE_PUSH_MAX_SPEED if collider.dragging else BOX_PUSH_MAX_SPEED
+        bvx = _clamp(collider.vx, -max_v, max_v)
+        bvy = _clamp(collider.vy, -max_v, max_v)
+        if math.hypot(bvx, bvy) < 10.0:
+            bvx = _clamp(dx / 0.016, -max_v, max_v)
+            bvy = _clamp(dy / 0.016, -max_v, max_v)
+
+        rx = -dx
+        ry = -dy
+        pcx = (prev.left + prev.right) * 0.5
+        pcy = (prev.top + prev.bottom) * 0.5
+        box_mid_x = (collider.left + collider.right) * 0.5
+
+        for body in self._bodies.values():
+            if body.dragging or body.box_grace_sec > 0.0:
+                continue
+
+            r = body.radius
+            ex_l = prev.left - r
+            ex_r = prev.right + r
+            ex_t = prev.top - r
+            ex_b = prev.bottom + r
+
+            if abs(rx) < 1e-8:
+                if body.x < ex_l or body.x > ex_r:
+                    continue
+                tx_enter = float("-inf")
+                tx_exit = float("inf")
+            else:
+                t1 = (ex_l - body.x) / rx
+                t2 = (ex_r - body.x) / rx
+                tx_enter, tx_exit = (t1, t2) if t1 <= t2 else (t2, t1)
+
+            if abs(ry) < 1e-8:
+                if body.y < ex_t or body.y > ex_b:
+                    continue
+                ty_enter = float("-inf")
+                ty_exit = float("inf")
+            else:
+                t1 = (ex_t - body.y) / ry
+                t2 = (ex_b - body.y) / ry
+                ty_enter, ty_exit = (t1, t2) if t1 <= t2 else (t2, t1)
+
+            t_enter = max(tx_enter, ty_enter, 0.0)
+            t_exit = min(tx_exit, ty_exit, 1.0)
+            if t_enter > t_exit:
+                continue
+
+            if t_enter > 0.0:
+                if tx_enter > ty_enter:
+                    nx = 1.0 if dx > 0.0 else -1.0
+                    ny = 0.0
+                else:
+                    nx = 0.0
+                    ny = 1.0 if dy > 0.0 else -1.0
+            else:
+                if abs(dx) >= abs(dy):
+                    nx = 1.0 if dx > 0.0 else -1.0
+                    ny = 0.0
+                else:
+                    nx = 0.0
+                    ny = 1.0 if dy > 0.0 else -1.0
+                in_front = (body.x - pcx) * nx + (body.y - pcy) * ny >= 0.0
+                if not in_front or (move_dist < r * 0.5 and math.hypot(bvx, bvy) <= 150.0):
+                    continue
+
+            bounds = self._body_screen(body)
+            if ny > 0.5 and body.y >= bounds.bottom - r - 6.0:
+                nx = -1.0 if body.x < box_mid_x else 1.0
+                ny = 0.0
+
+            body.sleeping = False
+            body.rest_ticks = 0
+
+            if nx > 0.5:
+                body.x = bounds.clamp_x(max(body.x, collider.right + r), r)
+            elif nx < -0.5:
+                body.x = bounds.clamp_x(min(body.x, collider.left - r), r)
+            elif ny < -0.5:
+                body.y = bounds.clamp_y(min(body.y, collider.top - r), r)
+            elif ny > 0.5:
+                body.y = bounds.clamp_y(max(body.y, collider.bottom + r), r)
+
+            if collider.dragging and ny < -0.5:
+                self._apply_paddle_top_bounce(body, collider, bvx, bvy)
+                continue
+
+            box_vn = bvx * nx + bvy * ny
+            target_vn = min(max_v, max(180.0, box_vn * 1.10)) if box_vn > 0.0 else 180.0
+            cur_vn = body.vx * nx + body.vy * ny
+            if target_vn > cur_vn:
+                dv = target_vn - cur_vn
+                body.vx += nx * dv
+                body.vy += ny * dv
+            if abs(nx) > 0.5:
+                if body.y >= bounds.bottom - r - 8.0:
+                    body.vy = min(body.vy, -90.0)
+                body.omega = _clamp(
+                    body.omega + math.degrees(body.vx / max(1.0, r)) * 0.35,
+                    -MAX_OMEGA,
+                    MAX_OMEGA,
+                )
+            speed = math.hypot(body.vx, body.vy)
+            if speed > MAX_THROW_SPEED and speed > 1e-6:
+                scale = MAX_THROW_SPEED / speed
+                body.vx *= scale
+                body.vy *= scale
+
     def set_box_collider(self, collider: BoxCollider | None) -> None:
         """Update the solid gift-box obstacle and wake nearby cookies when it moves or hides."""
         if collider == self._box_collider:
@@ -313,6 +469,8 @@ class CookiePhysicsWorld:
             or abs(collider.bottom - prev.bottom) > 0.5
         )
         if moved:
+            if prev is not None and collider is not None:
+                self._resolve_box_sweep(prev, collider)
             self._wake_near_boxes(prev, collider)
 
     def pop_cookies_on_box_lid(self, *, rng: random.Random | None = None) -> None:
@@ -1038,34 +1196,7 @@ class CookiePhysicsWorld:
             rvx = body.vx - bvx
             rvy = body.vy - bvy
             if box.dragging and ny < -0.5 and apply_impulse and (rvy >= PADDLE_TRIGGER_REL_VY or bvy < -40.0):
-                bounce_vy = bvy - max(0.0, rvy) * PADDLE_RESTITUTION
-                min_juggle_vy = -PADDLE_MIN_BOUNCE_VY + min(0.0, bvy * 0.55)
-                body.vy = min(bounce_vy, min_juggle_vy)
-                offset = _clamp((body.x - box_mid_x) / box_half_w, -1.0, 1.0)
-                breakout_vx = offset * PADDLE_STEER_SPEED
-                if abs(offset) < 0.08 and abs(body.vx) < 60.0 and abs(bvx) < 40.0:
-                    nudge_dir = (
-                        -1.0
-                        if (offset < 0.0 or (offset == 0.0 and self._rng.random() < 0.5))
-                        else 1.0
-                    )
-                    breakout_vx = nudge_dir * PADDLE_CENTER_NUDGE_SPEED
-                body.vx = body.vx * 0.65 + bvx * 0.45 + breakout_vx
-                speed = math.hypot(body.vx, body.vy)
-                if speed > MAX_THROW_SPEED and speed > 1e-6:
-                    scale = MAX_THROW_SPEED / speed
-                    body.vx *= scale
-                    body.vy *= scale
-                body.omega = _clamp(
-                    body.omega * 0.5 + (body.vx - bvx) * 0.55 + offset * 240.0,
-                    -MAX_OMEGA,
-                    MAX_OMEGA,
-                )
-                if body.paddle_hit_cooldown <= 0.0:
-                    body.juggled = True
-                    body.paddle_hit_cooldown = PADDLE_HIT_COOLDOWN_SEC
-                    strength = _clamp((max(0.0, rvy) + abs(bvy)) / 900.0, 0.35, 1.0)
-                    self._paddle_hits.append((body.x, strength))
+                self._apply_paddle_top_bounce(body, box, bvx, bvy)
                 continue
 
             if ny < -0.5:

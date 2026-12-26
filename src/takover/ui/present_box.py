@@ -1029,9 +1029,9 @@ class PresentBoxWindow(QWidget):
                 self.update()
             if self._dragging:
                 target = self._press_pos + delta
-                self.move(target)
-                self._box_physics.move_drag(float(self.x()), float(self.y()))
                 self._record_vel_sample(gpos.x(), gpos.y())
+                self._box_physics.move_drag(float(target.x()), float(target.y()))
+                self.move(target)
                 sb = self._screen_bounds()
                 in_zone = is_in_tray_drop_zone(
                     sb,

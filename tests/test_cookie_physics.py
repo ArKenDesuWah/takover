@@ -466,6 +466,32 @@ def test_held_gift_box_acts_as_bouncy_ping_pong_paddle_with_directional_aim() ->
     swing_world.step(1.0 / 60.0)
     assert swing_c.vy < center.vy
 
+    # Swept anti-tunneling: fast horizontal gift-box jump across a sleeping floor cookie
+    floor_y = bounds.bottom - COOKIE_RADIUS
+    h_world = CookiePhysicsWorld(bounds)
+    h_world.set_box_collider(BoxCollider(200.0, 641.0, 296.0, 720.0, vx=0.0, dragging=True))
+    h_cookie = h_world.add_body(
+        CookieBody(cookie_id=1, seed=5, x=450.0, y=floor_y, vx=0.0, vy=0.0, sleeping=True)
+    )
+    h_end = BoxCollider(620.0, 641.0, 716.0, 720.0, vx=1000.0, dragging=True)
+    h_world.set_box_collider(h_end)
+    assert h_cookie.sleeping is False
+    assert h_cookie.x >= h_end.right + h_cookie.radius - 1e-6
+    assert h_cookie.vx > 400.0
+
+    # Swept anti-tunneling: fast upward held gift-box smash jumping across a falling cookie
+    u_world = CookiePhysicsWorld(bounds)
+    u_world.set_box_collider(BoxCollider(500.0, 580.0, 600.0, 660.0, vy=0.0, dragging=True))
+    u_cookie = u_world.add_body(
+        CookieBody(cookie_id=1, seed=6, x=550.0, y=460.0, vx=0.0, vy=260.0, sleeping=False)
+    )
+    u_end = BoxCollider(500.0, 320.0, 600.0, 400.0, vy=-950.0, dragging=True)
+    u_world.set_box_collider(u_end)
+    assert u_cookie.y <= u_end.top - u_cookie.radius + 1e-6
+    assert u_cookie.vy <= -460.0
+    assert u_cookie.juggled is True
+    assert len(u_world.consume_paddle_hits()) == 1
+
 
 def test_ping_pong_juggle_binding_cooldown_carpet_and_sleep_reset() -> None:
     bounds = ScreenBounds(0.0, 0.0, 1280.0, 720.0)
