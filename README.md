@@ -7,10 +7,10 @@
 [![Windows 10 / 11](https://img.shields.io/badge/Windows-10%20%2F%2011-5c4683?style=for-the-badge)](https://github.com/ArKenDesuWah/deskwah/releases/latest)
 [![License: MIT](https://img.shields.io/badge/License-MIT-dcd0f8?style=for-the-badge&labelColor=2c1f3a)](LICENSE)
 
-<!-- EP0 Hero GIF: pv_intro.gif -->
+<!-- EP0 Hero GIF: DeskWah-EP0-Gift.gif -->
 <p align="center">
   <a href="https://github.com/ArKenDesuWah/deskwah/releases/latest">
-    <img width="640" height="360" alt="DeskWah Episode Zero — Mysterious Purple-and-Gold Gift Box" src="https://github.com/user-attachments/assets/28812547-e27b-490d-b48a-02616192e41b" />
+    <img width="240" height="220" alt="DeskWah Episode Zero — Mysterious Purple-and-Gold Gift Box" src="https://github.com/user-attachments/assets/1e1b2ef5-ddce-45cd-bfd5-eb80b84b8d1c" />
   </a>
 </p>
 
@@ -22,7 +22,7 @@ A purple-and-gold gift box sits quietly above your taskbar and inside your syste
 
 ## Preview
 
-<!-- EP0 PV: DeskWah.EP0.PV.mp4 -->
+<!-- EP0 PV: DeskWah-EP0-PV.mp4 -->
 
 https://github.com/user-attachments/assets/fa61ff7f-4b66-4e39-801e-f4463c65df7a
 
