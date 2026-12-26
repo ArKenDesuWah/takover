@@ -210,6 +210,99 @@ class CookieBody:
         return abs(self.y - (bounds.bottom - self.radius)) <= 2.5
 
 
+def _sweep_point_against_rounded_aabb(
+    px: float,
+    py: float,
+    rx: float,
+    ry: float,
+    left: float,
+    top: float,
+    right: float,
+    bottom: float,
+    r: float,
+) -> tuple[float, float, float] | None:
+    """Return earliest `(t, nx, ny)` for point `(px, py)` moving by `(rx, ry)` over `t in [0, 1]`
+    against the exact rounded Minkowski sum `[left, right] x [top, bottom] (+) Disk(r)`.
+    """
+    cx = _clamp(px, left, right)
+    cy = _clamp(py, top, bottom)
+    ox = px - cx
+    oy = py - cy
+    d2 = ox * ox + oy * oy
+    if d2 <= r * r:
+        if d2 > 1e-8:
+            d = math.sqrt(d2)
+            nx, ny = ox / d, oy / d
+        else:
+            d_left = abs(px - left)
+            d_right = abs(right - px)
+            d_top = abs(py - top)
+            d_bottom = abs(bottom - py)
+            nearest = min(d_left, d_right, d_top, d_bottom)
+            if nearest == d_top:
+                nx, ny = 0.0, -1.0
+            elif nearest == d_left:
+                nx, ny = -1.0, 0.0
+            elif nearest == d_right:
+                nx, ny = 1.0, 0.0
+            else:
+                nx, ny = 0.0, 1.0
+        # Only collide at t=0 when the box is actually moving INTO this face
+        if (-rx) * nx + (-ry) * ny > 0.5:
+            return (0.0, nx, ny)
+        return None
+
+    best: tuple[float, float, float] | None = None
+
+    def _consider(t: float, nx: float, ny: float) -> None:
+        nonlocal best
+        if 0.0 <= t <= 1.0 and (best is None or t < best[0]):
+            best = (t, nx, ny)
+
+    # 4 flat face slabs (exact spans, no inflated sharp corners)
+    if rx > 1e-8:
+        t = (left - r - px) / rx
+        if 0.0 <= t <= 1.0 and top <= (py + ry * t) <= bottom:
+            _consider(t, -1.0, 0.0)
+    elif rx < -1e-8:
+        t = (right + r - px) / rx
+        if 0.0 <= t <= 1.0 and top <= (py + ry * t) <= bottom:
+            _consider(t, 1.0, 0.0)
+
+    if ry > 1e-8:
+        t = (top - r - py) / ry
+        if 0.0 <= t <= 1.0 and left <= (px + rx * t) <= right:
+            _consider(t, 0.0, -1.0)
+    elif ry < -1e-8:
+        t = (bottom + r - py) / ry
+        if 0.0 <= t <= 1.0 and left <= (px + rx * t) <= right:
+            _consider(t, 0.0, 1.0)
+
+    # 4 rounded corner circles of radius r
+    a = rx * rx + ry * ry
+    if a > 1e-8:
+        r2 = r * r
+        for kx, ky in ((left, top), (right, top), (left, bottom), (right, bottom)):
+            mx = px - kx
+            my = py - ky
+            b = mx * rx + my * ry
+            if b >= 0.0:
+                continue
+            c = mx * mx + my * my - r2
+            disc = b * b - a * c
+            if disc < 0.0:
+                continue
+            t = (-b - math.sqrt(disc)) / a
+            if 0.0 <= t <= 1.0:
+                hx = px + rx * t - kx
+                hy = py + ry * t - ky
+                hd = math.hypot(hx, hy)
+                if hd > 1e-6:
+                    _consider(t, hx / hd, hy / hd)
+
+    return best
+
+
 class CookiePhysicsWorld:
     """2D physics world managing unlimited bouncing, rolling, throwable cookies."""
 
@@ -339,7 +432,7 @@ class CookiePhysicsWorld:
             self._paddle_hits.append((body.x, strength))
 
     def _resolve_box_sweep(self, prev: BoxCollider, collider: BoxCollider) -> None:
-        """Swept Minkowski-AABB collision check so fast gift-box moves never tunnel through cookies."""
+        """Swept rounded-AABB collision check so fast gift-box moves never tunnel or ghost-hit."""
         dx = collider.left - prev.left
         dy = collider.top - prev.top
         move_dist = math.hypot(dx, dy)
@@ -355,8 +448,6 @@ class CookiePhysicsWorld:
 
         rx = -dx
         ry = -dy
-        pcx = (prev.left + prev.right) * 0.5
-        pcy = (prev.top + prev.bottom) * 0.5
         box_mid_x = (collider.left + collider.right) * 0.5
 
         for body in self._bodies.values():
@@ -364,95 +455,101 @@ class CookiePhysicsWorld:
                 continue
 
             r = body.radius
-            ex_l = prev.left - r
-            ex_r = prev.right + r
-            ex_t = prev.top - r
-            ex_b = prev.bottom + r
-
-            if abs(rx) < 1e-8:
-                if body.x < ex_l or body.x > ex_r:
-                    continue
-                tx_enter = float("-inf")
-                tx_exit = float("inf")
-            else:
-                t1 = (ex_l - body.x) / rx
-                t2 = (ex_r - body.x) / rx
-                tx_enter, tx_exit = (t1, t2) if t1 <= t2 else (t2, t1)
-
-            if abs(ry) < 1e-8:
-                if body.y < ex_t or body.y > ex_b:
-                    continue
-                ty_enter = float("-inf")
-                ty_exit = float("inf")
-            else:
-                t1 = (ex_t - body.y) / ry
-                t2 = (ex_b - body.y) / ry
-                ty_enter, ty_exit = (t1, t2) if t1 <= t2 else (t2, t1)
-
-            t_enter = max(tx_enter, ty_enter, 0.0)
-            t_exit = min(tx_exit, ty_exit, 1.0)
-            if t_enter > t_exit:
+            hit = _sweep_point_against_rounded_aabb(
+                body.x,
+                body.y,
+                rx,
+                ry,
+                prev.left,
+                prev.top,
+                prev.right,
+                prev.bottom,
+                r,
+            )
+            if hit is None:
                 continue
-
-            if t_enter > 0.0:
-                if tx_enter > ty_enter:
-                    nx = 1.0 if dx > 0.0 else -1.0
-                    ny = 0.0
-                else:
-                    nx = 0.0
-                    ny = 1.0 if dy > 0.0 else -1.0
-            else:
-                if abs(dx) >= abs(dy):
-                    nx = 1.0 if dx > 0.0 else -1.0
-                    ny = 0.0
-                else:
-                    nx = 0.0
-                    ny = 1.0 if dy > 0.0 else -1.0
-                in_front = (body.x - pcx) * nx + (body.y - pcy) * ny >= 0.0
-                if not in_front or (move_dist < r * 0.5 and math.hypot(bvx, bvy) <= 150.0):
-                    continue
+            _t_hit, nx, ny = hit
 
             bounds = self._body_screen(body)
-            if ny > 0.5 and body.y >= bounds.bottom - r - 6.0:
-                nx = -1.0 if body.x < box_mid_x else 1.0
-                ny = 0.0
-
             body.sleeping = False
             body.rest_ticks = 0
 
-            if nx > 0.5:
-                body.x = bounds.clamp_x(max(body.x, collider.right + r), r)
-            elif nx < -0.5:
-                body.x = bounds.clamp_x(min(body.x, collider.left - r), r)
-            elif ny < -0.5:
-                body.y = bounds.clamp_y(min(body.y, collider.top - r), r)
-            elif ny > 0.5:
-                body.y = bounds.clamp_y(max(body.y, collider.bottom + r), r)
+            # Bottom floor-pinch guard: eject sideways with smooth pop velocity
+            if ny > 0.5 and body.y >= bounds.bottom - r - 6.0:
+                squeeze = max(0.0, bvy - body.vy)
+                side = -1.0 if body.x < box_mid_x else 1.0
+                if side < 0.0:
+                    body.x = bounds.clamp_x(min(body.x, collider.left - r), r)
+                else:
+                    body.x = bounds.clamp_x(max(body.x, collider.right + r), r)
+                pop_mag = min(max_v, max(120.0, squeeze * 0.55))
+                if side * body.vx < pop_mag:
+                    body.vx = side * pop_mag
+                body.omega = _clamp(
+                    body.omega + math.degrees(body.vx / max(1.0, r)) * 0.35,
+                    -MAX_OMEGA,
+                    MAX_OMEGA,
+                )
+                speed = math.hypot(body.vx, body.vy)
+                if speed > MAX_THROW_SPEED and speed > 1e-6:
+                    scale = MAX_THROW_SPEED / speed
+                    body.vx *= scale
+                    body.vy *= scale
+                continue
+
+            # Resolve position against final collider face or rounded corner
+            if abs(nx) > 0.9:
+                if nx > 0.0:
+                    body.x = bounds.clamp_x(max(body.x, collider.right + r), r)
+                else:
+                    body.x = bounds.clamp_x(min(body.x, collider.left - r), r)
+            elif abs(ny) > 0.9:
+                if ny < 0.0:
+                    body.y = bounds.clamp_y(min(body.y, collider.top - r), r)
+                else:
+                    body.y = bounds.clamp_y(max(body.y, collider.bottom + r), r)
+            else:
+                cx = _clamp(body.x, collider.left, collider.right)
+                cy = _clamp(body.y, collider.top, collider.bottom)
+                cdx = body.x - cx
+                cdy = body.y - cy
+                cdist = math.hypot(cdx, cdy)
+                if cdist < r:
+                    pnx, pny = (cdx / cdist, cdy / cdist) if cdist > 1e-6 else (nx, ny)
+                    overlap = r - cdist
+                    body.x = bounds.clamp_x(body.x + pnx * overlap, r)
+                    body.y = bounds.clamp_y(body.y + pny * overlap, r)
 
             if collider.dragging and ny < -0.5:
                 self._apply_paddle_top_bounce(body, collider, bvx, bvy)
                 continue
 
             box_vn = bvx * nx + bvy * ny
-            target_vn = min(max_v, max(180.0, box_vn * 1.10)) if box_vn > 0.0 else 180.0
             cur_vn = body.vx * nx + body.vy * ny
-            if target_vn > cur_vn:
-                dv = target_vn - cur_vn
-                body.vx += nx * dv
-                body.vy += ny * dv
-            if abs(nx) > 0.5:
-                if body.y >= bounds.bottom - r - 8.0:
-                    body.vy = min(body.vy, -90.0)
-                body.omega = _clamp(
-                    body.omega + math.degrees(body.vx / max(1.0, r)) * 0.35,
-                    -MAX_OMEGA,
-                    MAX_OMEGA,
-                )
-            speed = math.hypot(body.vx, body.vy)
-            if speed > MAX_THROW_SPEED and speed > 1e-6:
-                scale = MAX_THROW_SPEED / speed
-                body.vx *= scale
-                body.vy *= scale
+            rel_vn = cur_vn - box_vn
+            if rel_vn < 0.0:
+                if abs(rel_vn) < MIN_BOUNCE_VY:
+                    restitution = 0.0
+                elif collider.dragging and abs(nx) > 0.5:
+                    restitution = PADDLE_SIDE_RESTITUTION
+                elif ny < -0.5:
+                    restitution = FLOOR_RESTITUTION
+                else:
+                    restitution = WALL_RESTITUTION
+                imp = -(1.0 + restitution) * rel_vn
+                body.vx += nx * imp
+                body.vy += ny * imp
+                if abs(nx) > 0.5:
+                    body.omega = _clamp(
+                        body.omega + math.degrees(body.vx / max(1.0, r)) * 0.35,
+                        -MAX_OMEGA,
+                        MAX_OMEGA,
+                    )
+                speed = math.hypot(body.vx, body.vy)
+                if speed > MAX_THROW_SPEED and speed > 1e-6:
+                    scale = MAX_THROW_SPEED / speed
+                    body.vx *= scale
+                    body.vy *= scale
 
     def set_box_collider(self, collider: BoxCollider | None) -> None:
         """Update the solid gift-box obstacle and wake nearby cookies when it moves or hides."""
@@ -1183,15 +1280,36 @@ class CookiePhysicsWorld:
 
             # Floor pinch guard: eject horizontally instead of crushing under a falling box
             bounds = self._body_screen(body)
+            pinched = False
+            squeeze = 0.0
+            pinch_side = 1.0
             if ny > 0.5 and body.y >= bounds.bottom - r - 6.0:
-                side = -1.0 if body.x < box_mid_x else 1.0
-                norm_len = math.hypot(side, -0.15)
-                nx = side / norm_len
+                pinched = True
+                squeeze = max(0.0, bvy - body.vy)
+                pinch_side = -1.0 if body.x < box_mid_x else 1.0
+                norm_len = math.hypot(pinch_side, -0.15)
+                nx = pinch_side / norm_len
                 ny = -0.15 / norm_len
                 overlap = max(overlap, box_half_w + r - abs(body.x - box_mid_x))
 
-            body.x += nx * overlap
-            body.y += ny * overlap
+            body.x = bounds.clamp_x(body.x + nx * overlap, r)
+            body.y = bounds.clamp_y(body.y + ny * overlap, r)
+
+            if pinched:
+                pop_mag = min(max_v, max(120.0, squeeze * 0.55))
+                if pinch_side * body.vx < pop_mag:
+                    body.vx = pinch_side * pop_mag
+                body.omega = _clamp(
+                    body.omega + math.degrees(body.vx / max(1.0, r)) * 0.35,
+                    -MAX_OMEGA,
+                    MAX_OMEGA,
+                )
+                speed = math.hypot(body.vx, body.vy)
+                if speed > MAX_THROW_SPEED and speed > 1e-6:
+                    scale = MAX_THROW_SPEED / speed
+                    body.vx *= scale
+                    body.vy *= scale
+                continue
 
             rvx = body.vx - bvx
             rvy = body.vy - bvy

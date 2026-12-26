@@ -492,6 +492,104 @@ def test_held_gift_box_acts_as_bouncy_ping_pong_paddle_with_directional_aim() ->
     assert u_cookie.juggled is True
     assert len(u_world.consume_paddle_hits()) == 1
 
+    # Four-edge & corner accuracy checks:
+    # A) Top edge: horizontal slide under a lid cookie must NOT teleport it sideways off the lid
+    top_world = CookiePhysicsWorld(bounds)
+    t_start = BoxCollider(500.0, 500.0, 600.0, 580.0, dragging=True)
+    top_world.set_box_collider(t_start)
+    lid_c = top_world.add_body(
+        CookieBody(cookie_id=1, seed=10, x=550.0, y=500.0 - COOKIE_RADIUS, sleeping=True)
+    )
+    t_end = BoxCollider(540.0, 500.0, 640.0, 580.0, vx=400.0, dragging=True)
+    top_world.set_box_collider(t_end)
+    assert lid_c.x == 550.0
+
+    # B) Right edge: lifting box straight up next to a side cookie must NOT teleport it onto lid or score
+    lift_world = CookiePhysicsWorld(bounds)
+    l_start = BoxCollider(500.0, 500.0, 600.0, 580.0, dragging=True)
+    lift_world.set_box_collider(l_start)
+    side_c = lift_world.add_body(
+        CookieBody(cookie_id=1, seed=11, x=600.0 + COOKIE_RADIUS, y=540.0, sleeping=True)
+    )
+    l_end = BoxCollider(500.0, 420.0, 600.0, 500.0, vy=-500.0, dragging=True)
+    lift_world.set_box_collider(l_end)
+    assert side_c.y == 540.0
+    assert side_c.juggled is False
+    assert lift_world.consume_paddle_hits() == []
+
+    # C) Left/Right edge slow push: smooth motion with NO forced 180 px/s jolt or upward hop
+    slow_world = CookiePhysicsWorld(bounds)
+    slow_world.set_box_collider(BoxCollider(300.0, 641.0, 396.0, 720.0, dragging=True))
+    slow_c = slow_world.add_body(
+        CookieBody(cookie_id=1, seed=12, x=425.0, y=floor_y, vx=0.0, vy=0.0, sleeping=True)
+    )
+    slow_world.set_box_collider(BoxCollider(320.0, 641.0, 416.0, 720.0, vx=40.0, dragging=True))
+    assert slow_c.vx == 40.0
+    assert slow_c.vy == 0.0
+
+    # D) Leftward fast sweep pushes cookie left without tunneling
+    left_sweep = CookiePhysicsWorld(bounds)
+    left_sweep.set_box_collider(BoxCollider(700.0, 641.0, 796.0, 720.0, dragging=True))
+    ls_c = left_sweep.add_body(
+        CookieBody(cookie_id=1, seed=13, x=560.0, y=floor_y, vx=0.0, vy=0.0, sleeping=True)
+    )
+    ls_end = BoxCollider(340.0, 641.0, 436.0, 720.0, vx=-900.0, dragging=True)
+    left_sweep.set_box_collider(ls_end)
+    assert ls_c.sleeping is False
+    assert ls_c.x <= ls_end.left - ls_c.radius + 1e-6
+    assert ls_c.vx < -400.0
+
+    # E) Bottom edge: mid-air downward hit pushes cookie down; floor pinch pops sideways (not vx=0)
+    bot_air = CookiePhysicsWorld(bounds)
+    bot_air.set_box_collider(BoxCollider(500.0, 200.0, 600.0, 280.0, dragging=True))
+    ba_c = bot_air.add_body(
+        CookieBody(cookie_id=1, seed=14, x=550.0, y=340.0, vx=0.0, vy=0.0, sleeping=False)
+    )
+    ba_end = BoxCollider(500.0, 400.0, 600.0, 480.0, vy=600.0, dragging=True)
+    bot_air.set_box_collider(ba_end)
+    assert ba_c.y >= ba_end.bottom + ba_c.radius - 1e-6
+    assert ba_c.vy > 400.0
+
+    pinch_sweep = CookiePhysicsWorld(bounds)
+    pinch_sweep.set_box_collider(BoxCollider(500.0, 520.0, 600.0, 600.0, dragging=True))
+    ps_c = pinch_sweep.add_body(
+        CookieBody(cookie_id=1, seed=15, x=575.0, y=floor_y, vx=0.0, vy=0.0, sleeping=True)
+    )
+    ps_end = BoxCollider(500.0, 641.0, 600.0, 720.0, vy=500.0, dragging=True)
+    pinch_sweep.set_box_collider(ps_end)
+    assert ps_c.x >= ps_end.right + ps_c.radius - 1e-6
+    assert ps_c.vx >= 100.0
+
+    pinch_overlap = CookiePhysicsWorld(bounds)
+    pinch_overlap.set_box_collider(BoxCollider(500.0, 641.0, 600.0, 720.0, vy=400.0, dragging=True))
+    po_c = pinch_overlap.add_body(
+        CookieBody(cookie_id=1, seed=16, x=530.0, y=floor_y, vx=0.0, vy=0.0, sleeping=False)
+    )
+    pinch_overlap.step(1.0 / 60.0)
+    assert po_c.x <= 500.0 - po_c.radius + 1e-6
+    assert po_c.vx <= -100.0
+
+    # F) Corner ghost zone: cookie strictly outside rounded corner circle (dist > r) is untouched
+    corner_world = CookiePhysicsWorld(bounds)
+    corner_world.set_box_collider(BoxCollider(400.0, 300.0, 500.0, 380.0, dragging=True))
+    # Top-right corner is (500, 300); cookie at (517, 283) has dist = 24.04 > r=22.0 (inside sharp ±r AABB).
+    ghost_c = corner_world.add_body(
+        CookieBody(cookie_id=1, seed=17, x=517.0, y=283.0, vx=0.0, vy=0.0, sleeping=True)
+    )
+    corner_world.set_box_collider(BoxCollider(360.0, 320.0, 460.0, 400.0, vx=-400.0, vy=200.0, dragging=True))
+    assert ghost_c.x == 517.0 and ghost_c.y == 283.0
+    assert ghost_c.vx == 0.0 and ghost_c.vy == 0.0
+
+    # Sweeping box diagonally past top-right corner along (+40, +40) grazes at dist = 24.04 > r=22.0
+    corner_pass = CookiePhysicsWorld(bounds)
+    corner_pass.set_box_collider(BoxCollider(400.0, 300.0, 500.0, 380.0, dragging=True))
+    cp_c = corner_pass.add_body(
+        CookieBody(cookie_id=1, seed=18, x=517.0, y=283.0, vx=0.0, vy=0.0, sleeping=True)
+    )
+    corner_pass.set_box_collider(BoxCollider(440.0, 340.0, 540.0, 420.0, vx=400.0, vy=400.0, dragging=True))
+    assert cp_c.x == 517.0 and cp_c.y == 283.0
+    assert cp_c.vx == 0.0 and cp_c.vy == 0.0
+
 
 def test_ping_pong_juggle_binding_cooldown_carpet_and_sleep_reset() -> None:
     bounds = ScreenBounds(0.0, 0.0, 1280.0, 720.0)
