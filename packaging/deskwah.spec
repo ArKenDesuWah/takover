@@ -1,10 +1,10 @@
-# PyInstaller spec for Takover Episode Zero (onefile, no console, LGPL-3.0 compliant).
+# PyInstaller spec for DeskWah Episode Zero (onefile, no console, LGPL-3.0 compliant).
 #
 # Build from the repository root:
-#     uv run pyinstaller --noconfirm packaging/takover.spec
-# Result: dist/Takover.exe
+#     uv run pyinstaller --noconfirm packaging/deskwah.spec
+# Result: dist/DeskWah.exe
 # Verify:
-#     Start-Process -Wait -PassThru .\dist\Takover.exe -ArgumentList "--self-test", "report.txt"
+#     Start-Process -Wait -PassThru .\dist\DeskWah.exe -ArgumentList "--self-test", "report.txt"
 
 import re
 from pathlib import Path
@@ -22,7 +22,7 @@ from PyInstaller.utils.win32.versioninfo import (
 
 ROOT = Path(SPECPATH).parent
 SRC = ROOT / "src"
-PACKAGE = SRC / "takover"
+PACKAGE = SRC / "deskwah"
 ASSETS = PACKAGE / "assets"
 
 VERSION = re.search(
@@ -36,10 +36,10 @@ version_info = VSVersionInfo(
     kids=[
         StringFileInfo([
             StringTable("040904B0", [
-                StringStruct("FileDescription", "Takover (Unofficial Fan Project)"),
-                StringStruct("ProductName", "Takover"),
-                StringStruct("InternalName", "Takover"),
-                StringStruct("OriginalFilename", "Takover.exe"),
+                StringStruct("FileDescription", "DeskWah (Unofficial Fan Project)"),
+                StringStruct("ProductName", "DeskWah"),
+                StringStruct("InternalName", "DeskWah"),
+                StringStruct("OriginalFilename", "DeskWah.exe"),
                 StringStruct("FileVersion", VERSION),
                 StringStruct("ProductVersion", VERSION),
                 StringStruct("LegalCopyright", "MIT License (see LICENSE and NOTICE.md)"),
@@ -53,12 +53,12 @@ a = Analysis(
     [str(PACKAGE / "__main__.py")],
     pathex=[str(SRC)],
     datas=[
-        (str(ASSETS / "takover.ico"), "takover/assets"),
+        (str(ASSETS / "deskwah.ico"), "deskwah/assets"),
         (str(ROOT / "LICENSE"), "."),
         (str(ROOT / "NOTICE.md"), "."),
         (str(ROOT / "THIRD_PARTY_LICENSES.md"), "."),
     ],
-    hiddenimports=collect_submodules("takover", filter=lambda name: name != "takover.__main__"),
+    hiddenimports=collect_submodules("deskwah", filter=lambda name: name != "deskwah.__main__"),
     excludes=[
         "tkinter",
         "unittest",
@@ -94,8 +94,8 @@ exe = EXE(
     a.binaries,
     a.datas,
     [],
-    name="Takover",
-    icon=str(ASSETS / "takover.ico"),
+    name="DeskWah",
+    icon=str(ASSETS / "deskwah.ico"),
     version=version_info,
     console=False,
     upx=False,

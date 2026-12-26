@@ -1,7 +1,7 @@
-"""Original programmatic cel-shaded icons for Takover (Episode Zero).
+"""Original programmatic cel-shaded icons for DeskWah (Episode Zero).
 
 - `draw_present_icon()` renders the purple-and-gold mystery gift box saved in
-  `assets/takover.ico` as the `Takover.exe` icon.
+  `assets/deskwah.ico` as the `DeskWah.exe` icon.
 - `draw_cookie_icon()` renders the warm caramel chocolate-chip cookie (bold
   espresso ink outline, crisp cream rim highlight, toasted shadow crescent,
   and rounded-triangle dark chocolate chunks) plus 4 iconic bite stages
@@ -10,7 +10,7 @@
 - `pick_random_cookie_seed()` + `build_cookie_icon(seed=..., bites=...)` lets
   each launch drop a slightly unique cookie and eat that exact cookie bite by bite.
 
-Run `uv run python -m takover.ui.app_icon` to regenerate `assets/takover.ico`.
+Run `uv run python -m deskwah.ui.app_icon` to regenerate `assets/deskwah.ico`.
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ from PySide6.QtGui import (
 )
 
 ASSETS_DIR = Path(__file__).resolve().parent.parent / "assets"
-DEFAULT_ICON_FILENAME = "takover.ico"
+DEFAULT_ICON_FILENAME = "deskwah.ico"
 ICON_SIZES = [16, 20, 24, 32, 48, 64, 128, 256]
 RUNTIME_TRAY_SIZES = (16, 20, 24, 32, 48, 64)
 
@@ -45,7 +45,7 @@ DOUGH_SHADE = QColor("#be7f4d")  # bottom-right toasted shadow band
 CHIP_DARK = QColor("#261914")    # bold rounded-triangle espresso chunk
 CHIP_SHADOW = QColor("#b37444")  # subtle cast shadow under chunks
 
-# Purple & gold mystery gift-box palette (Takover.exe icon)
+# Purple & gold mystery gift-box palette (DeskWah.exe icon)
 GIFT_OUTLINE = QColor("#24192c")
 GIFT_BOX_BASE = QColor("#6c5a86")
 GIFT_BOX_LIGHT = QColor("#8e7aad")
@@ -272,7 +272,7 @@ def generate_cookie_spec(
 
 
 def draw_cookie_icon(size: int, *, seed: int = 0, bites: int = 0) -> QImage:
-    """Render the Takover cel-shaded cookie icon at `size x size` ARGB32.
+    """Render the DeskWah cel-shaded cookie icon at `size x size` ARGB32.
 
     `bites` controls the eating state:
     0=whole, 1=top-right bite, 2=bottom-right diagonal piece,

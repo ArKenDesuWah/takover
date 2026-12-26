@@ -11,15 +11,15 @@ from PySide6.QtCore import QEvent, QPoint, QPointF, QRect, Qt
 from PySide6.QtGui import QContextMenuEvent, QImage, QMouseEvent, QPainter
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
-from takover.app.host import DROP_COMMAND, TakoverHost
-from takover.core.cookie_physics import ScreenBounds
-from takover.core.persona import get_default_profile
-from takover.core.tray_state import MenuActionId
-from takover.platform.single_instance import SingleInstance
-from takover.platform.window_zorder import batch_move_windows
-from takover.ui.app_icon import load_app_icon
-from takover.ui.cookie_window import CookieWindow
-from takover.ui.present_box import (
+from deskwah.app.host import DROP_COMMAND, DeskWahHost
+from deskwah.core.cookie_physics import ScreenBounds
+from deskwah.core.persona import get_default_profile
+from deskwah.core.tray_state import MenuActionId
+from deskwah.platform.single_instance import SingleInstance
+from deskwah.platform.window_zorder import batch_move_windows
+from deskwah.ui.app_icon import load_app_icon
+from deskwah.ui.cookie_window import CookieWindow
+from deskwah.ui.present_box import (
     BOX_BASE_Y,
     BOX_CANVAS_H,
     BOX_CANVAS_W,
@@ -27,7 +27,7 @@ from takover.ui.present_box import (
     CLOSE_BTN_CENTER,
     PresentBoxWindow,
 )
-from takover.ui.tray import BoxTray
+from deskwah.ui.tray import BoxTray
 
 
 def _make_cookie_factory(profile):
@@ -42,11 +42,11 @@ def _running_box_host(
     stats_path=None,
 ):
     profile = get_default_profile()
-    ipc = SingleInstance(name=server_name or f"takover-box-{uuid.uuid4().hex}")
+    ipc = SingleInstance(name=server_name or f"deskwah-box-{uuid.uuid4().hex}")
     box = PresentBoxWindow(profile=profile)
     box_tray = BoxTray(icon=load_app_icon(profile.icon_filename), profile=profile)
     quit_calls: list[bool] = []
-    host = TakoverHost(
+    host = DeskWahHost(
         profile=profile,
         single_instance=ipc,
         cookie_window_factory=_make_cookie_factory(profile),
@@ -65,7 +65,7 @@ def _running_box_host(
 
 
 def test_present_box_launch_click_drag_zorder_hover_tray_and_void_yeet(qtbot) -> None:
-    import takover.app.host as host_mod
+    import deskwah.app.host as host_mod
 
     with _running_box_host() as (_profile, _ipc, box, box_tray, host, quit_calls):
         assert box.isVisible() is True
@@ -170,7 +170,7 @@ def test_present_box_launch_click_drag_zorder_hover_tray_and_void_yeet(qtbot) ->
 
 
 def test_present_box_ipc_reopen_eat_all_and_put_away_with_cookies(qtbot) -> None:
-    server_name = f"takover-box-ipc-{uuid.uuid4().hex}"
+    server_name = f"deskwah-box-ipc-{uuid.uuid4().hex}"
     with _running_box_host(server_name=server_name) as (_profile, ipc, box, box_tray, host, quit_calls):
         assert box.trigger_pop(seed=101) == 101
         assert host.cookie_count == 1
@@ -183,7 +183,7 @@ def test_present_box_ipc_reopen_eat_all_and_put_away_with_cookies(qtbot) -> None
         # Real subprocess IPC "drop" reopens box and pops a 2nd physics cookie
         child_code = (
             "from PySide6.QtCore import QCoreApplication; "
-            "from takover.platform.single_instance import SingleInstance; "
+            "from deskwah.platform.single_instance import SingleInstance; "
             "app = QCoreApplication([]); "
             f"peer = SingleInstance({server_name!r}); "
             f"raise SystemExit(0 if peer.send({DROP_COMMAND!r}) else 1)"
@@ -352,7 +352,7 @@ def test_hybrid_tray_cookies_drag_put_takeout_mode_and_dynamic_zone(qtbot, monke
 def test_present_box_hold_right_cookie_rain_perf_batch_move_and_menu_suppression(
     qtbot, qapp, monkeypatch
 ) -> None:
-    import takover.ui.present_box as present_box_mod
+    import deskwah.ui.present_box as present_box_mod
 
     menu_exec_calls: list[bool] = []
 
@@ -688,9 +688,9 @@ def test_present_box_geometry_right_edge_and_render_fx(qapp) -> None:
 
 
 def test_ping_pong_best_score_persists_across_restarts(qtbot, tmp_path) -> None:
-    from takover.platform.score_store import load_best_score, save_best_score
+    from deskwah.platform.score_store import load_best_score, save_best_score
 
-    stats_file = tmp_path / "Takover" / "stats.json"
+    stats_file = tmp_path / "DeskWah" / "stats.json"
 
     # Store edge cases: missing, corrupt JSON, bool, negative, valid roundtrip
     assert load_best_score(stats_file) == 0
@@ -705,7 +705,7 @@ def test_ping_pong_best_score_persists_across_restarts(qtbot, tmp_path) -> None:
     assert load_best_score(stats_file) == 7
     stats_file.unlink()
 
-    def _hit_paddle(host: TakoverHost, box: PresentBoxWindow, count: int) -> None:
+    def _hit_paddle(host: DeskWahHost, box: PresentBoxWindow, count: int) -> None:
         host._physics_timer.stop()
         box._finish_arrival_immediately()
         box._anim_timer.stop()

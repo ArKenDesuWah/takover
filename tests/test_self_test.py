@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from takover.app.self_test import evaluate_self_test, run_self_test
+from deskwah.app.self_test import evaluate_self_test, run_self_test
 
 
 def test_evaluate_self_test_passes(qapp) -> None:

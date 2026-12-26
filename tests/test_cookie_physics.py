@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 import random
 
-from takover.core.cookie_physics import (
+from deskwah.core.cookie_physics import (
     COOKIE_RADIUS,
     MAX_THROW_SPEED,
     BoxCollider,

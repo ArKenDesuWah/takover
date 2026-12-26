@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from takover.ui.app_icon import (
+from deskwah.ui.app_icon import (
     ICON_SIZES,
     build_cookie_icon,
     draw_cookie_icon,
@@ -76,5 +76,5 @@ def test_ico_roundtrip_and_bundled_asset_sizes(qapp, tmp_path: Path) -> None:
     assert read_ico_sizes(out) == ICON_SIZES
 
     bundled = icon_path()
-    assert bundled.exists(), f"Run `uv run python -m takover.ui.app_icon` to generate {bundled}"
+    assert bundled.exists(), f"Run `uv run python -m deskwah.ui.app_icon` to generate {bundled}"
     assert read_ico_sizes(bundled) == ICON_SIZES

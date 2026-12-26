@@ -12,9 +12,9 @@ from PySide6.QtCore import QPoint, QPointF, Qt, Signal
 from PySide6.QtGui import QAction, QColor, QMouseEvent, QPainter, QPen, QPixmap
 from PySide6.QtWidgets import QMenu, QWidget
 
-from takover.core.persona import MascotProfile
-from takover.core.tray_state import TOTAL_BITES, status_label_for_bites
-from takover.ui.app_icon import CHIP_DARK, DOUGH_BASE, DOUGH_LIGHT, OUTLINE, draw_cookie_icon
+from deskwah.core.persona import MascotProfile
+from deskwah.core.tray_state import TOTAL_BITES, status_label_for_bites
+from deskwah.ui.app_icon import CHIP_DARK, DOUGH_BASE, DOUGH_LIGHT, OUTLINE, draw_cookie_icon
 
 COOKIE_WINDOW_SIZE = 64
 COOKIE_RENDER_SIZE = 48

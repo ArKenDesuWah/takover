@@ -1,4 +1,4 @@
-"""Windows AppUserModelID: makes taskbar/notifications identify as Takover."""
+"""Windows AppUserModelID: makes taskbar/notifications identify as DeskWah."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ import ctypes
 import sys
 from ctypes import wintypes
 
-APP_USER_MODEL_ID = "Takover.Takover"
+APP_USER_MODEL_ID = "ArKenDesuWah.DeskWah"
 
 
 def set_app_user_model_id(app_id: str = APP_USER_MODEL_ID) -> None:

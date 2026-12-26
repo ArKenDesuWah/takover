@@ -26,14 +26,14 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import QMenu, QWidget
 
-from takover.core.cookie_physics import (
+from deskwah.core.cookie_physics import (
     GiftBoxPhysics,
     ScreenBounds,
     find_screen_for_point,
     is_in_tray_drop_zone,
 )
-from takover.core.persona import MascotProfile
-from takover.ui.app_icon import (
+from deskwah.core.persona import MascotProfile
+from deskwah.ui.app_icon import (
     GIFT_BOX_BASE,
     GIFT_BOX_LIGHT,
     GIFT_BOX_SHADE,

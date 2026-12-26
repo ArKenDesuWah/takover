@@ -1,4 +1,4 @@
-"""Integration tests for desktop physics cookies, TakoverHost, and BoxTray."""
+"""Integration tests for desktop physics cookies, DeskWahHost, and BoxTray."""
 
 from __future__ import annotations
 
@@ -6,13 +6,13 @@ import uuid
 
 from PySide6.QtCore import QObject, QPoint, Qt, Signal
 
-from takover.app.host import DROP_COMMAND, TakoverHost
-from takover.core.cookie_physics import ScreenBounds
-from takover.core.persona import get_default_profile
-from takover.platform.single_instance import SingleInstance
-from takover.ui.app_icon import load_app_icon
-from takover.ui.cookie_window import CookieWindow
-from takover.ui.tray import BoxTray
+from deskwah.app.host import DROP_COMMAND, DeskWahHost
+from deskwah.core.cookie_physics import ScreenBounds
+from deskwah.core.persona import get_default_profile
+from deskwah.platform.single_instance import SingleInstance
+from deskwah.ui.app_icon import load_app_icon
+from deskwah.ui.cookie_window import CookieWindow
+from deskwah.ui.tray import BoxTray
 
 
 class _ContestedSingleInstance(QObject):
@@ -39,10 +39,10 @@ def _make_cookie_factory(profile):
 
 def _make_host(*, with_box_tray: bool = False, ipc=None, bite_interval_ms: int = 20):
     profile = get_default_profile()
-    single = SingleInstance(name=f"takover-host-{uuid.uuid4().hex}") if ipc is None else ipc
+    single = SingleInstance(name=f"deskwah-host-{uuid.uuid4().hex}") if ipc is None else ipc
     box_tray = BoxTray(icon=load_app_icon(profile.icon_filename), profile=profile) if with_box_tray else None
     quit_calls: list[bool] = []
-    host = TakoverHost(
+    host = DeskWahHost(
         profile=profile,
         single_instance=single,
         cookie_window_factory=_make_cookie_factory(profile),

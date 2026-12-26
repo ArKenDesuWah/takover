@@ -1,4 +1,4 @@
-"""TakoverHost: single-process gacha Present Box, BoxTray (2A), desktop & tray cookies."""
+"""DeskWahHost: single-process gacha Present Box, BoxTray (2A), desktop & tray cookies."""
 
 from __future__ import annotations
 
@@ -11,33 +11,33 @@ from PySide6.QtCore import QObject, QPointF, Qt, QTimer, Signal
 from PySide6.QtGui import QGuiApplication, QIcon, QScreen
 from PySide6.QtWidgets import QApplication
 
-from takover.app.self_test import run_self_test
-from takover.core.cookie_physics import (
+from deskwah.app.self_test import run_self_test
+from deskwah.core.cookie_physics import (
     BoxCollider,
     CookiePhysicsWorld,
     ScreenBounds,
     compute_tray_drop_zone_left,
     is_in_tray_drop_zone,
 )
-from takover.core.persona import MascotProfile, get_default_profile
-from takover.core.tray_state import (
+from deskwah.core.persona import MascotProfile, get_default_profile
+from deskwah.core.tray_state import (
     TOTAL_BITES,
     build_tray_menu_items,
     parse_cli_args,
     status_label_for_bites,
 )
-from takover.platform.app_identity import set_app_user_model_id
-from takover.platform.score_store import (
+from deskwah.platform.app_identity import set_app_user_model_id
+from deskwah.platform.score_store import (
     default_stats_path,
     load_best_score,
     save_best_score,
 )
-from takover.platform.single_instance import SingleInstance
-from takover.platform.window_zorder import batch_move_windows, place_window_behind
-from takover.ui.app_icon import build_cookie_icon, load_app_icon, pick_random_cookie_seed
-from takover.ui.cookie_window import CookieWindow
-from takover.ui.present_box import PING_PONG_COLD_THRESHOLD, PresentBoxWindow
-from takover.ui.tray import BoxTray, TakoverTray
+from deskwah.platform.single_instance import SingleInstance
+from deskwah.platform.window_zorder import batch_move_windows, place_window_behind
+from deskwah.ui.app_icon import build_cookie_icon, load_app_icon, pick_random_cookie_seed
+from deskwah.ui.cookie_window import CookieWindow
+from deskwah.ui.present_box import PING_PONG_COLD_THRESHOLD, PresentBoxWindow
+from deskwah.ui.tray import BoxTray, DeskWahTray
 
 DROP_COMMAND = "drop"
 WAKE_COMMAND = "wake"
@@ -45,7 +45,7 @@ DEFAULT_BITE_INTERVAL_MS = 260
 PHYSICS_INTERVAL_MS = 20
 
 CookieWindowFactory = Callable[[int, int], CookieWindow]
-TrayCookieFactory = Callable[[int], tuple[TakoverTray, Callable[[int], QIcon] | None]]
+TrayCookieFactory = Callable[[int], tuple[DeskWahTray, Callable[[int], QIcon] | None]]
 
 
 def resolve_screen_bounds(screen: QScreen | None = None) -> ScreenBounds:
@@ -78,10 +78,10 @@ def _default_tray_cookie_factory(
     profile: MascotProfile,
     parent: QObject | None,
 ) -> TrayCookieFactory:
-    def _factory(seed: int) -> tuple[TakoverTray, Callable[[int], QIcon]]:
+    def _factory(seed: int) -> tuple[DeskWahTray, Callable[[int], QIcon]]:
         icons = tuple(build_cookie_icon(seed=seed, bites=b) for b in range(TOTAL_BITES))
         items = build_tray_menu_items(profile, multi_cookie=True, include_take_out=True)
-        tray = TakoverTray(icon=icons[0], tooltip=profile.tooltip, items=items, parent=parent)
+        tray = DeskWahTray(icon=icons[0], tooltip=profile.tooltip, items=items, parent=parent)
         tray.set_exit_all_visible(False)
         return tray, icons.__getitem__
 
@@ -207,7 +207,7 @@ class TrayCookieSlot(QObject):
         self,
         *,
         profile: MascotProfile,
-        tray: TakoverTray,
+        tray: DeskWahTray,
         icon_factory: Callable[[int], QIcon] | None,
         bite_interval_ms: int,
         seed: int = 0,
@@ -238,7 +238,7 @@ class TrayCookieSlot(QObject):
         self._tray.exit_all_requested.connect(self.eat_all_requested.emit)
 
     @property
-    def tray(self) -> TakoverTray:
+    def tray(self) -> DeskWahTray:
         return self._tray
 
     @property
@@ -304,7 +304,7 @@ class TrayCookieSlot(QObject):
         self._tray.close()
 
 
-class TakoverHost(QObject):
+class DeskWahHost(QObject):
     """Coordinates PresentBoxWindow, BoxTray (2A), desktop cookies, and tray cookies."""
 
     def __init__(
@@ -1037,7 +1037,7 @@ def run(argv: Sequence[str] | None = None) -> int:
     box_tray = BoxTray(icon=app_icon, profile=profile, parent=app)
     single_instance = SingleInstance(parent=app)
 
-    host = TakoverHost(
+    host = DeskWahHost(
         profile=profile,
         single_instance=single_instance,
         cookie_window_factory=_create_cookie_window,

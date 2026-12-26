@@ -1,4 +1,4 @@
-"""Side-effect-free packaging self-test (`Takover.exe --self-test [report.txt]`).
+"""Side-effect-free packaging self-test (`DeskWah.exe --self-test [report.txt]`).
 
 Verifies modules, default MascotProfile, menu specification, and bundled multi-size
 icon without touching SingleInstance or the system tray.
@@ -13,11 +13,11 @@ from pathlib import Path
 
 from PySide6.QtGui import QGuiApplication, QIcon
 
-from takover import __version__
-from takover.core.cookie_physics import CookiePhysicsWorld, ScreenBounds
-from takover.core.persona import get_default_profile, validate_profile
-from takover.core.tray_state import MenuActionId, build_tray_menu_items
-from takover.ui.app_icon import ICON_SIZES, icon_path, read_ico_sizes
+from deskwah import __version__
+from deskwah.core.cookie_physics import CookiePhysicsWorld, ScreenBounds
+from deskwah.core.persona import get_default_profile, validate_profile
+from deskwah.core.tray_state import MenuActionId, build_tray_menu_items
+from deskwah.ui.app_icon import ICON_SIZES, icon_path, read_ico_sizes
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,7 +37,7 @@ class SelfTestResult:
 
     def format_report(self) -> str:
         status = "PASS" if self.passed else "FAIL"
-        lines = [f"Takover {__version__} self-test: {status}"]
+        lines = [f"DeskWah {__version__} self-test: {status}"]
         for check in self.checks:
             mark = "OK" if check.ok else "FAIL"
             lines.append(f"[{mark}] {check.name}: {check.detail}")

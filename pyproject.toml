@@ -1,7 +1,7 @@
 [project]
-name = "takover"
+name = "deskwah"
 version = "1.0.0"
-description = "Episode Zero: A mysterious gift box sitting quietly above your Windows taskbar."
+description = "Episode Zero: One day, you received a mysterious gift."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE", "NOTICE.md", "THIRD_PARTY_LICENSES.md"]
@@ -14,7 +14,7 @@ dependencies = [
 ]
 
 [project.scripts]
-takover = "takover:main"
+deskwah = "deskwah:main"
 
 [build-system]
 requires = ["uv_build>=0.8.0,<0.15.0"]

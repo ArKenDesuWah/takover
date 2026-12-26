@@ -30,13 +30,13 @@ class MascotProfile:
     drop_into_tray_mode_label: str = "Drop into tray"
     put_away_label: str = "Yeet it into the void"
     put_away_with_cookies_label: str = "BAKU BAKU! then yeet it into the void"
-    icon_filename: str = "takover.ico"
+    icon_filename: str = "deskwah.ico"
 
 
 DEFAULT_PROFILE = MascotProfile(
     id="takodachi",
-    app_name="Takover",
-    tooltip="Takover — A mysterious gift box waits in your tray.",
+    app_name="DeskWah",
+    tooltip="DeskWah — A mysterious gift box waits in your tray.",
     status_label="You dropped a cookie here...",
     status_bite_1_label="You took a bite...",
     status_bite_2_label="Halfway gone...",
@@ -52,7 +52,7 @@ DEFAULT_PROFILE = MascotProfile(
     drop_into_tray_mode_label="Drop into tray",
     put_away_label="Yeet it into the void",
     put_away_with_cookies_label="BAKU BAKU! then yeet it into the void",
-    icon_filename="takover.ico",
+    icon_filename="deskwah.ico",
 )
 
 

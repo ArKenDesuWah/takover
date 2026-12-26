@@ -6,11 +6,11 @@ import subprocess
 import sys
 import uuid
 
-from takover.platform.single_instance import SingleInstance
+from deskwah.platform.single_instance import SingleInstance
 
 
 def test_single_instance_acquire_send_and_release(qtbot) -> None:
-    name = f"takover-test-{uuid.uuid4().hex}"
+    name = f"deskwah-test-{uuid.uuid4().hex}"
     primary = SingleInstance(name=name)
 
     try:
@@ -21,7 +21,7 @@ def test_single_instance_acquire_send_and_release(qtbot) -> None:
 
         child_code = (
             "from PySide6.QtCore import QCoreApplication; "
-            "from takover.platform.single_instance import SingleInstance; "
+            "from deskwah.platform.single_instance import SingleInstance; "
             "app = QCoreApplication([]); "
             f"peer = SingleInstance({name!r}); "
             "acquired = peer.acquire(); "

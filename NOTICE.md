@@ -1,6 +1,6 @@
 # Unofficial Fan Project & Derivative Works Notice
 
-**Takover** is an unofficial, free, non-commercial fan-made software project
+**DeskWah** is an unofficial, free, non-commercial fan-made software project
 inspired by *hololive production* and *Ninomae Ina'nis* community memes.
 
 - This project is **not** affiliated with, sponsored by, endorsed by, or

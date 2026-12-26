@@ -1,7 +1,7 @@
-"""Lightweight per-user JSON storage for Takover ping-pong high score.
+"""Lightweight per-user JSON storage for DeskWah ping-pong high score.
 
-Writes nothing to the Windows Registry; uses `%LOCALAPPDATA%/Takover/stats.json`
-on Windows and `$XDG_STATE_HOME/takover/stats.json` elsewhere.
+Writes nothing to the Windows Registry; uses `%LOCALAPPDATA%/DeskWah/stats.json`
+on Windows and `$XDG_STATE_HOME/deskwah/stats.json` elsewhere.
 """
 
 from __future__ import annotations
@@ -11,7 +11,7 @@ import os
 import sys
 from pathlib import Path
 
-STATS_DIR_NAME = "Takover"
+STATS_DIR_NAME = "DeskWah"
 STATS_FILE_NAME = "stats.json"
 BEST_SCORE_KEY = "ping_pong_best"
 
@@ -25,7 +25,7 @@ def default_stats_path() -> Path:
 
     raw_base = os.environ.get("XDG_STATE_HOME")
     base = Path(raw_base) if raw_base else (Path.home() / ".local" / "state")
-    return base / "takover" / STATS_FILE_NAME
+    return base / "deskwah" / STATS_FILE_NAME
 
 
 def load_best_score(path: Path) -> int:

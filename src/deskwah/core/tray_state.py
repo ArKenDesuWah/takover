@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
 
-from takover.core.persona import MascotProfile
+from deskwah.core.persona import MascotProfile
 
 TOTAL_BITES = 4
 
@@ -87,7 +87,7 @@ def build_tray_menu_items(
 
 
 def parse_cli_args(argv: Sequence[str]) -> LaunchOptions:
-    """Parse Takover CLI flags while ignoring unrelated Qt arguments."""
+    """Parse DeskWah CLI flags while ignoring unrelated Qt arguments."""
     self_test = False
     self_test_report: Path | None = None
 

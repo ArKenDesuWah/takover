@@ -1,4 +1,4 @@
-"""Takover: Episode Zero desktop system tray host."""
+"""DeskWah: Episode Zero desktop system tray host."""
 
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ __version__ = "1.0.0"
 
 
 def main() -> int:
-    from takover.app.host import run
+    from deskwah.app.host import run
 
     return run()
 

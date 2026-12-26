@@ -6,7 +6,7 @@ import ast
 from dataclasses import replace
 from pathlib import Path
 
-from takover.core.persona import DEFAULT_PROFILE, get_default_profile, validate_profile
+from deskwah.core.persona import DEFAULT_PROFILE, get_default_profile, validate_profile
 
 
 def test_default_profile_is_valid() -> None:
@@ -40,7 +40,7 @@ def test_validate_profile_catches_blank_fields() -> None:
 
 
 def test_core_layer_has_no_qt_or_win32_imports() -> None:
-    core_dir = Path(__file__).resolve().parent.parent / "src" / "takover" / "core"
+    core_dir = Path(__file__).resolve().parent.parent / "src" / "deskwah" / "core"
     forbidden = {"PySide6", "winreg", "ctypes"}
 
     for py_file in core_dir.glob("*.py"):

@@ -1,4 +1,4 @@
-"""TakoverTray: thin PySide6 QSystemTrayIcon shell driven by core models."""
+"""DeskWahTray: thin PySide6 QSystemTrayIcon shell driven by core models."""
 
 from __future__ import annotations
 
@@ -8,11 +8,11 @@ from PySide6.QtCore import QObject, Signal
 from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import QMenu, QSystemTrayIcon
 
-from takover.core.persona import MascotProfile
-from takover.core.tray_state import MenuActionId, TrayMenuItem
+from deskwah.core.persona import MascotProfile
+from deskwah.core.tray_state import MenuActionId, TrayMenuItem
 
 
-class TakoverTray(QObject):
+class DeskWahTray(QObject):
     bitten = Signal()
     take_out_requested = Signal()
     exit_requested = Signal()

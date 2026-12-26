@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from takover.core.persona import get_default_profile
-from takover.core.tray_state import (
+from deskwah.core.persona import get_default_profile
+from deskwah.core.tray_state import (
     TOTAL_BITES,
     MenuActionId,
     build_tray_menu_items,

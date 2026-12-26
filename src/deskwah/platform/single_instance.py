@@ -1,4 +1,4 @@
-"""SingleInstance: one Takover host per user over QLocalServer / QLocalSocket.
+"""SingleInstance: one DeskWah host per user over QLocalServer / QLocalSocket.
 
 On Windows this uses a per-user named pipe to enforce single-instance startup
 and forward a wake pulse to the running host.
@@ -16,7 +16,7 @@ ACK_TIMEOUT_MS = 3000
 
 
 def default_server_name() -> str:
-    return f"takover-{getpass.getuser()}"
+    return f"deskwah-{getpass.getuser()}"
 
 
 class SingleInstance(QObject):
